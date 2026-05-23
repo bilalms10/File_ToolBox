@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drag-&-Drop File Toolbox - Premium Offline Browser Utilities</title>
+  <meta name="description" content="All-in-one browser toolbox featuring client-side image compression, PDF merging, QR code generation with custom logo embedding, multi-format file conversion, and private local AI background removal.">
+  <!-- Styles -->
+  <link rel="stylesheet" href="/index.css">
+  <!-- Lucide Icons Font -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.341.0/font/lucide.min.css">
+  
+</head>
+<body>
+
+  <!-- Ambient Glow Effects -->
+  <div class="ambient-glow glow-1" id="glow-1"></div>
+  <div class="ambient-glow glow-2" id="glow-2"></div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="lucide-layout-grid"></i>
+        </div>
+        <h1>File Toolbox</h1>
+      </div>
+
+      <ul class="nav-links">
+        <li class="nav-item active" data-tab="compressor" data-accent="var(--color-compressor)">
+          <button type="button">
+            <i class="lucide-image"></i>
+            <span>Image Compressor</span>
+          </button>
+        </li>
+        <li class="nav-item" data-tab="merger" data-accent="var(--color-merger)">
+          <button type="button">
+            <i class="lucide-file-text"></i>
+            <span>PDF Merger</span>
+          </button>
+        </li>
+        <li class="nav-item" data-tab="qr" data-accent="var(--color-qr)">
+          <button type="button">
+            <i class="lucide-qr-code"></i>
+            <span>QR Generator</span>
+          </button>
+        </li>
+        <li class="nav-item" data-tab="converter" data-accent="var(--color-converter)">
+          <button type="button">
+            <i class="lucide-shuffle"></i>
+            <span>File Converter</span>
+          </button>
+        </li>
+        <li class="nav-item" data-tab="bgremover" data-accent="var(--color-bgremover)">
+          <button type="button">
+            <i class="lucide-user-minus"></i>
+            <span>BG Remover</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="footer-info">
+          <span><i class="lucide-shield-check"></i> 100% Private & Local</span>
+          <span>Zero Server Uploads</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="content-area">
+      
+      <!-- Top dynamic header -->
+      <div class="content-header">
+        <div class="header-title">
+          <h2 id="header-title-text">Image Compressor</h2>
+          <p id="header-subtitle-text">Reduce file size and optimize images locally using advanced canvas encoding.</p>
+        </div>
+      </div>
+
+      <!-- Main Interactive Tool Card -->
+      <div class="tool-wrapper">
+        
+        <!-- SECTION 1: IMAGE COMPRESSOR -->
+        <section id="section-compressor" class="tool-section active">
+          <!-- Dropzone State -->
+          <div class="dropzone" id="compressor-dropzone">
+            <div class="dropzone-icon">
+              <i class="lucide-image-plus"></i>
+            </div>
+            <div class="dropzone-text">
+              <h3>Drag and drop your image here</h3>
+              <p>Supports PNG, JPEG, WebP, BMP, and GIF</p>
+              <span>Maximum size: 50MB</span>
+            </div>
+            <input type="file" id="compressor-file-input" class="file-input" accept="image/*">
+          </div>
+
+          <!-- Active Working State (hidden by default) -->
+          <div class="active-container-action" id="compressor-active-container" style="display: none;">
+            <div class="panel-split">
+              <!-- Controls panel -->
+              <div class="panel-left">
+                <div class="panel-card">
+                  <h4 class="panel-card-title"><i class="lucide-sliders"></i> Compression Settings</h4>
+                  <div class="settings-grid">
+                    <div class="settings-item">
+                      <label>Target Quality <span class="val" id="quality-val">80%</span></label>
+                      <input type="range" id="compressor-quality" min="10" max="100" value="80">
+                    </div>
+                    <div class="settings-item">
+                      <label>Scale Dimensions <span class="val" id="scale-val">100%</span></label>
+                      <input type="range" id="compressor-scale" min="10" max="100" value="100">
+                    </div>
+                    <div class="settings-item">
+                      <label>Output Format</label>
+                      <select id="compressor-format" class="select-custom">
+                        <option value="image/jpeg">JPEG (Optimized)</option>
+                        <option value="image/webp">WebP (Next-gen)</option>
+                        <option value="image/png">PNG (Lossless)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-card">
+                  <h4 class="panel-card-title"><i class="lucide-info"></i> File Stats</h4>
+                  <div class="settings-grid" style="gap: 0.75rem; font-size: 0.9rem;">
+                    <div style="display:flex; justify-content:space-between;">
+                      <span style="color:var(--text-secondary);">Original Size:</span>
+                      <span id="compressor-orig-size" style="font-weight:600;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                      <span style="color:var(--text-secondary);">Optimized Size:</span>
+                      <span id="compressor-new-size" style="color:var(--theme-accent); font-weight:600;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                      <span style="color:var(--text-secondary);">Size Reduction:</span>
+                      <span id="compressor-reduction-val" style="color:#10b981; font-weight:600;">-</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                  <button class="btn-primary" id="btn-compress-download" style="flex: 1;">
+                    <i class="lucide-download"></i> Download Optimized
+                  </button>
+                  <button class="btn-secondary" id="btn-compress-reset">
+                    <i class="lucide-rotate-ccw"></i> Reset
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preview panel -->
+              <div class="panel-right">
+                <div class="preview-container" style="flex: 1;">
+                  <span class="compare-badge">Preview</span>
+                  <img id="compressor-preview-img" src="" alt="Compressed Preview">
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PDF MERGER -->
+        <section id="section-merger" class="tool-section">
+          <!-- Split view layout when working -->
+          <div class="active-container-action" style="flex: 1;">
+            <div class="panel-split">
+              <!-- Selection Area & File Queue -->
+              <div class="panel-left">
+                <!-- Mini Dropzone inside control panel -->
+                <div class="dropzone" id="merger-dropzone" style="flex: 0 0 160px; padding: 1.5rem;">
+                  <div class="dropzone-icon" style="width: 48px; height: 48px; border-radius: 12px; margin-bottom:0;">
+                    <i class="lucide-file-plus-2" style="font-size: 1.25rem;"></i>
+                  </div>
+                  <div class="dropzone-text" style="gap: 0.15rem;">
+                    <h3 style="font-size: 1rem;">Drag & drop PDFs or click to add</h3>
+                    <p style="font-size: 0.75rem;">Queue multiple PDF files</p>
+                  </div>
+                  <input type="file" id="merger-file-input" class="file-input" accept="application/pdf" multiple>
+                </div>
+
+                <div class="panel-card" style="flex: 1; min-height: 0;">
+                  <h4 class="panel-card-title"><i class="lucide-list-ordered"></i> PDF Queue (<span id="pdf-count">0</span> files)</h4>
+                  <p class="pdf-order-hint">Merge order runs from 1 downward. Use the arrow controls to choose which PDF comes first.</p>
+                  <div class="pdf-queue" id="pdf-queue-list">
+                    <!-- Dynamic pdf-items will go here -->
+                    <div class="pdf-queue-empty" id="pdf-empty-placeholder">
+                      <i class="lucide-files"></i>
+                      <p>No PDFs queued yet</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compile action panel -->
+              <div class="panel-right">
+                <div class="panel-card" style="flex: 1; justify-content: center; align-items: center; text-align: center; gap: 1.5rem;">
+                  <div id="pdf-idle-state">
+                    <i class="lucide-file-check" style="font-size: 4rem; color: var(--color-merger); opacity: 0.8; filter: drop-shadow(0 0 15px var(--color-merger-glow));"></i>
+                    <h3 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.25rem;">Ready to Merge</h3>
+                    <p style="color: var(--text-secondary); max-width: 320px; font-size: 0.9rem; line-height: 1.5;">Arrange your PDFs on the left. Position 1 is merged first, then 2, 3, and so on.</p>
+                  </div>
+
+                  <!-- Processing state (hidden by default) -->
+                  <div id="pdf-processing-state" style="display: none;">
+                    <div class="spinner" style="margin: 0 auto 1.5rem;"></div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Merging Documents...</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Compiling pages locally in your browser.</p>
+                  </div>
+
+                  <!-- Success state (hidden by default) -->
+                  <div id="pdf-success-state" style="display: none;">
+                    <i class="lucide-check-circle" style="font-size: 4rem; color: #10b981; filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.2));"></i>
+                    <h3 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.25rem;">PDF Successfully Merged!</h3>
+                    <p id="pdf-success-info" style="color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.9rem;">Combined 3 files into 1 local PDF.</p>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                  <button class="btn-primary" id="btn-pdf-merge" style="flex: 1;" disabled>
+                    <i class="lucide-combine"></i> Merge PDFs
+                  </button>
+                  <button class="btn-secondary" id="btn-pdf-clear">
+                    <i class="lucide-trash-2"></i> Clear All
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: QR CODE GENERATOR -->
+        <section id="section-qr" class="tool-section">
+          <div class="active-container-action">
+            <div class="panel-split">
+              <!-- Controls panel -->
+              <div class="panel-left">
+                <div class="panel-card">
+                  <h4 class="panel-card-title"><i class="lucide-text-cursor-input"></i> QR Code Content</h4>
+                  <!-- Sub-tabs for content types -->
+                  <div class="sub-tabs" id="qr-tabs">
+                    <button class="sub-tab-btn active" data-type="url">Link</button>
+                    <button class="sub-tab-btn" data-type="text">Text</button>
+                    <button class="sub-tab-btn" data-type="wifi">WiFi</button>
+                  </div>
+
+                  <div class="settings-grid" id="qr-input-containers">
+                    <!-- Link Input -->
+                    <div class="settings-item qr-input-group" id="qr-group-url">
+                      <label>Web Address (URL)</label>
+                      <input type="url" id="qr-input-url" class="input-text-custom" placeholder="https://example.com" value="https://google.com">
+                    </div>
+                    
+                    <!-- Text Input -->
+                    <div class="settings-item qr-input-group" id="qr-group-text" style="display:none;">
+                      <label>Plain Text</label>
+                      <textarea id="qr-input-text" class="textarea-custom" placeholder="Type your text content here..."></textarea>
+                    </div>
+
+                    <!-- WiFi Input -->
+                    <div class="settings-item qr-input-group" id="qr-group-wifi" style="display:none; gap: 0.85rem;">
+                      <div class="settings-item">
+                        <label>Network Name (SSID)</label>
+                        <input type="text" id="qr-input-wifi-ssid" class="input-text-custom" placeholder="MyWiFiNetwork">
+                      </div>
+                      <div class="settings-item">
+                        <label>Password</label>
+                        <input type="password" id="qr-input-wifi-pass" class="input-text-custom" placeholder="NetworkPassword">
+                      </div>
+                      <div class="settings-item">
+                        <label>Security</label>
+                        <select id="qr-input-wifi-sec" class="select-custom">
+                          <option value="WPA">WPA/WPA2</option>
+                          <option value="WEP">WEP</option>
+                          <option value="nopass">Unsecured</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-card">
+                  <h4 class="panel-card-title"><i class="lucide-palette"></i> Style & Logo Branding</h4>
+                  <div class="settings-grid">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                      <div class="settings-item">
+                        <label>Dot Color</label>
+                        <div class="color-picker-wrapper">
+                          <input type="color" id="qr-color-fore" class="color-picker-custom" value="#000000">
+                          <span style="font-size:0.8rem; font-family:var(--font-mono);" id="lbl-color-fore">#000000</span>
+                        </div>
+                      </div>
+                      <div class="settings-item">
+                        <label>Background</label>
+                        <div class="color-picker-wrapper">
+                          <input type="color" id="qr-color-back" class="color-picker-custom" value="#ffffff">
+                          <span style="font-size:0.8rem; font-family:var(--font-mono);" id="lbl-color-back">#ffffff</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Logo Attachment Overlay -->
+                    <div class="settings-item">
+                      <label>Center Brand Logo (Optional)</label>
+                      <div style="display:flex; gap:0.75rem; align-items:center;">
+                        <button class="btn-secondary" id="btn-qr-logo-upload" style="padding:0.6rem 1rem; font-size:0.85rem;">
+                          <i class="lucide-upload-cloud"></i> Attach Logo
+                        </button>
+                        <span id="qr-logo-filename" style="font-size:0.75rem; color:var(--text-secondary); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No logo selected</span>
+                        <button class="btn-icon delete-btn" id="btn-qr-logo-clear" style="display:none; width:28px; height:28px;"><i class="lucide-x" style="font-size:0.9rem;"></i></button>
+                      </div>
+                      <input type="file" id="qr-logo-input" class="file-input" accept="image/*">
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                  <button class="btn-primary" id="btn-qr-download" style="flex: 1;">
+                    <i class="lucide-download"></i> Save QR Code
+                  </button>
+                  <button class="btn-secondary" id="btn-qr-copy">
+                    <i class="lucide-copy"></i> Copy
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preview panel -->
+              <div class="panel-right">
+                <div class="preview-container" style="flex: 1; flex-direction:column; padding: 2rem;">
+                  <div style="background: white; padding: 1.5rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center;">
+                    <canvas id="qr-canvas"></canvas>
+                  </div>
+                  <span style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;"><i class="lucide-refresh-cw"></i> Regenerates in real-time</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: FILE CONVERTER -->
+        <section id="section-converter" class="tool-section">
+          <!-- Dropzone State -->
+          <div class="dropzone" id="converter-dropzone">
+            <div class="dropzone-icon">
+              <i class="lucide-shuffle"></i>
+            </div>
+            <div class="dropzone-text">
+              <h3>Drag and drop a file to convert</h3>
+              <p>Images (PNG, JPG, SVG, WebP, ICO), JSON, CSV, or Markdown (.md)</p>
+              <span>All rendering and parsing is done 100% locally</span>
+            </div>
+            <input type="file" id="converter-file-input" class="file-input" accept="image/*, text/csv, application/json, text/markdown, .md">
+          </div>
+
+          <!-- Active Working State (hidden by default) -->
+          <div class="active-container-action" id="converter-active-container" style="display: none;">
+            <div class="panel-split">
+              <!-- Input Panel details -->
+              <div class="panel-left">
+                <div class="panel-card">
+                  <h4 class="panel-card-title"><i class="lucide-info"></i> Input Properties</h4>
+                  <div class="settings-grid" style="gap: 0.75rem; font-size: 0.9rem;">
+                    <div style="display:flex; justify-content:space-between;">
+                      <span style="color:var(--text-secondary);">Filename:</span>
+                      <span id="converter-input-name" style="font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:200px;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                      <span style="color:var(--text-secondary);">Detected Format:</span>
+                      <span id="converter-input-type" style="color:var(--theme-accent); font-weight:600; text-transform:uppercase;">-</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                      <span style="color:var(--text-secondary);">Size:</span>
+                      <span id="converter-input-size" style="font-weight:600;">-</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dynamic converter settings depending on file type -->
+                <div class="panel-card">
+                  <h4 class="panel-card-title"><i class="lucide-cog"></i> Conversion Output Settings</h4>
+                  <div class="settings-grid">
+                    <!-- Image Specific Output options -->
+                    <div class="settings-item" id="converter-settings-image">
+                      <label>Target Format</label>
+                      <select id="converter-image-target" class="select-custom">
+                        <option value="image/png">PNG (.png)</option>
+                        <option value="image/jpeg">JPEG (.jpg)</option>
+                        <option value="image/webp">WebP (.webp)</option>
+                      </select>
+                    </div>
+
+                    <!-- Code / Data Specific Output options -->
+                    <div class="settings-item" id="converter-settings-data" style="display: none;">
+                      <label>Target Data Structure</label>
+                      <span style="color: var(--text-secondary); font-size:0.875rem;" id="converter-data-direction">CSV ➡️ JSON</span>
+                    </div>
+
+                    <!-- Markdown Specific Output options -->
+                    <div class="settings-item" id="converter-settings-markdown" style="display: none;">
+                      <label>Markdown Parsing</label>
+                      <span style="color: var(--text-secondary); font-size:0.875rem;">Renders styled GitHub Flavored Markdown</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                  <button class="btn-primary" id="btn-converter-download" style="flex: 1;">
+                    <i class="lucide-save"></i> Convert & Download
+                  </button>
+                  <button class="btn-secondary" id="btn-converter-reset">
+                    <i class="lucide-rotate-ccw"></i> Reset
+                  </button>
+                </div>
+              </div>
+
+              <!-- Output Preview Panel -->
+              <div class="panel-right">
+                <!-- Preview Container for Image output -->
+                <div class="preview-container" id="converter-preview-image-container" style="flex: 1; display: none;">
+                  <span class="compare-badge">Converted Preview</span>
+                  <img id="converter-preview-img" src="" alt="Converted Image">
+                </div>
+
+                <!-- Preview Container for CSV/JSON Code output -->
+                <div class="code-preview-wrapper" id="converter-preview-code-container" style="display: none;">
+                  <div class="code-preview-header">
+                    <span class="code-preview-title" id="code-preview-title-lang">JSON Output</span>
+                    <button class="btn-icon" id="btn-converter-code-copy" title="Copy code"><i class="lucide-copy" style="font-size:0.95rem;"></i></button>
+                  </div>
+                  <pre class="code-preview-area"><code id="converter-preview-code-box"></code></pre>
+                </div>
+
+                <!-- Preview Container for Markdown output -->
+                <div class="code-preview-wrapper" id="converter-preview-md-container" style="display: none; background: rgba(13,17,28,0.85);">
+                  <div class="code-preview-header">
+                    <span class="code-preview-title">Markdown Render Preview</span>
+                  </div>
+                  <div class="markdown-preview-html" id="converter-preview-md-box">
+                    <!-- HTML preview will render here -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: BACKGROUND REMOVER -->
+        <section id="section-bgremover" class="tool-section">
+          <!-- Dropzone State -->
+          <div class="dropzone" id="bg-dropzone">
+            <div class="dropzone-icon">
+              <i class="lucide-image"></i>
+            </div>
+            <div class="dropzone-text">
+              <h3>Drag and drop an image to remove background</h3>
+              <p>Supports PNG, JPEG, WebP, BMP</p>
+              <span>100% private, client-side neural segmentation model</span>
+            </div>
+            <input type="file" id="bg-file-input" class="file-input" accept="image/*">
+          </div>
+
+          <!-- Active Working State (hidden by default) -->
+          <div class="active-container-action" id="bg-active-container" style="display: none;">
+            <div class="panel-split">
+              <!-- Controls and details -->
+              <div class="panel-left" style="justify-content: center;">
+                <!-- Loading Model State -->
+                <div class="progress-container" id="bg-loading-state" style="display: none;">
+                  <div class="progress-text" id="bg-progress-text">Downloading offline neural model (~40MB)...</div>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="bg-progress-bar"></div>
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); text-align:center; max-width:320px; line-height: 1.4;">
+                    <i class="lucide-info"></i> The AI runs fully in your web browser. This only downloads once and gets cached locally for future use.
+                  </div>
+                </div>
+
+                <!-- Processing Active State -->
+                <div class="progress-container" id="bg-processing-state" style="display: none;">
+                  <div class="spinner" style="margin-bottom: 0.5rem;"></div>
+                  <div class="progress-text" style="font-weight:600;">Isolating subject from background...</div>
+                  <div style="font-size:0.75rem; color:var(--text-secondary); text-align:center;">This may take 3–8 seconds depending on your hardware.</div>
+                </div>
+
+                <!-- Editing / Result Settings -->
+                <div class="panel-card" id="bg-settings-card" style="display: none;">
+                  <h4 class="panel-card-title"><i class="lucide-check-circle2"></i> AI Cutout Complete</h4>
+                  <p style="color:var(--text-secondary); font-size:0.9rem; line-height: 1.5;">Subject successfully separated! The output features seamless edge smoothing and transparent PNG output format.</p>
+                </div>
+
+                <div style="display: flex; gap: 1rem; width: 100%;">
+                  <button class="btn-primary" id="btn-bg-download" style="flex: 1;" disabled>
+                    <i class="lucide-download"></i> Save Transparent PNG
+                  </button>
+                  <button class="btn-secondary" id="btn-bg-reset">
+                    <i class="lucide-rotate-ccw"></i> Reset
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Transparent Preview -->
+              <div class="panel-right">
+                <div class="preview-container preview-checkerboard" style="flex: 1;">
+                  <span class="compare-badge">AI Cutout (Transparent)</span>
+                  <img id="bg-preview-img" src="" alt="Background Removal Result" style="display: none;">
+                  <div id="bg-preview-placeholder" style="color: var(--text-muted); font-size: 0.9rem; display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+                    <i class="lucide-wand2" style="font-size: 2rem;"></i>
+                    <span>Waiting for AI processing</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Lucide Script execution for icon mounting -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.341.0/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize standard icon library for any static render
+    lucide.createIcons();
+  </script>
+
+  <!-- Main ES Module application JS -->
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

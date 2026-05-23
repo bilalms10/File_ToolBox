@@ -1,0 +1,21 @@
+{
+  "name": "drag-and-drop-toolbox",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  },
+  "dependencies": {
+    "@imgly/background-removal": "^1.7.0",
+    "lucide": "^1.16.0",
+    "marked": "^18.0.4",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
+  }
+}
